@@ -1,0 +1,289 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<!-- FontAwesome for professional icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<style>
+    :root {
+        --primary-blue: #2563eb;
+        --dark-blue: #1e40af;
+        --bg-light: #f8fafc;
+        --text-slate: #475569;
+    }
+
+    .update-page {
+        background: var(--bg-light);
+        min-height: 100vh;
+        padding: 40px 20px;
+        font-family: 'Inter', system-ui, sans-serif;
+    }
+
+    /* PREMIUM HERO HEADER */
+    .hero-box {
+        background: linear-gradient(135deg, var(--primary-blue), var(--dark-blue));
+        color: white;
+        padding: 50px 40px;
+        border-radius: 24px;
+        margin-bottom: 30px;
+        text-align: center;
+        box-shadow: 0 20px 40px rgba(37, 99, 235, 0.2);
+    }
+
+    .hero-box h1 {
+        font-size: 2.5rem;
+        font-weight: 800;
+        margin-bottom: 12px;
+        letter-spacing: -1px;
+    }
+
+    .hero-box p {
+        color: #dbeafe;
+        font-size: 1.1rem;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    /* MODERN STICKY FILTER CARD */
+    .filter-card {
+        background: white;
+        padding: 25px;
+        border-radius: 20px;
+        margin-bottom: 40px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        border: 1px solid #e2e8f0;
+        position: sticky;
+        top: 20px;
+        z-index: 100;
+    }
+
+    .filter-form {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr 1fr auto;
+        gap: 15px;
+        align-items: center;
+    }
+
+    .filter-form input,
+    .filter-form select {
+        padding: 12px 16px;
+        border-radius: 12px;
+        border: 2px solid #f1f5f9;
+        background: #f8fafc;
+        font-weight: 500;
+        transition: 0.3s;
+        outline: none;
+    }
+
+    .filter-form input:focus,
+    .filter-form select:focus {
+        border-color: var(--primary-blue);
+        background: white;
+    }
+
+    .btn-search {
+        background: var(--primary-blue);
+        color: white;
+        padding: 12px 28px;
+        border-radius: 12px;
+        font-weight: 700;
+        border: none;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    .btn-search:hover {
+        background: var(--dark-blue);
+        transform: translateY(-2px);
+    }
+
+    /* JOB CARD DESIGN */
+    .updates-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 25px;
+    }
+
+    .job-card {
+        background: white;
+        border-radius: 22px;
+        padding: 28px;
+        border: 1px solid #f1f5f9;
+        display: flex;
+        flex-direction: column;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .job-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1);
+        border-color: var(--primary-blue);
+    }
+
+    .badge-row {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 18px;
+    }
+
+    .badge {
+        font-size: 11px;
+        padding: 6px 14px;
+        border-radius: 8px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .bg-job { background: #dcfce7; color: #166534; }
+    .bg-result { background: #fef9c3; color: #854d0e; }
+    .bg-org { background: #eff6ff; color: #1e40af; }
+    .bg-state { background: #f1f5f9; color: #475569; }
+
+    .job-card h3 {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #0f172a;
+        margin-bottom: 15px;
+        line-height: 1.4;
+        flex-grow: 1;
+    }
+
+    .job-info-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--text-slate);
+        font-size: 0.9rem;
+        margin-bottom: 20px;
+    }
+
+    /* BUTTONS */
+    .card-actions {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr;
+        gap: 10px;
+    }
+
+    .btn {
+        padding: 10px;
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 0.85rem;
+        text-align: center;
+        text-decoration: none;
+        transition: 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+    }
+
+    .btn-details { background: var(--primary-blue); color: white; }
+    .btn-details:hover { background: var(--dark-blue); }
+
+    .btn-save { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
+    .btn-save.active { background: #fee2e2; color: #dc2626; border-color: #fecaca; }
+
+    .btn-official { background: #fff; color: var(--primary-blue); border: 1px solid var(--primary-blue); }
+    .btn-official:hover { background: #eff6ff; }
+
+    @media(max-width: 900px) {
+        .filter-form { grid-template-columns: 1fr; }
+        .card-actions { grid-template-columns: 1fr; }
+        .hero-box { padding: 30px 20px; }
+        .hero-box h1 { font-size: 1.8rem; }
+    }
+</style>
+
+<div class="update-page">
+
+    <!-- HEADER -->
+    <div class="hero-box">
+        <h1>Latest Government Updates</h1>
+        <p>Real-time notifications for recruitment, results, and admission alerts.</p>
+    </div>
+
+    <!-- FILTER -->
+    <div class="filter-card">
+        <form method="GET" class="filter-form">
+            <input type="text" name="search" placeholder="Search SSC, UPSC, Railway..." value="{{ search|default:'' }}">
+
+            <select name="category">
+                <option value="">Categories</option>
+                <option value="job" {% if category == 'job' %}selected{% endif %}>Jobs</option>
+                <option value="result" {% if category == 'result' %}selected{% endif %}>Results</option>
+            </select>
+
+            <select name="organization">
+                <option value="">Organizations</option>
+                <option value="SSC" {% if organization == 'SSC' %}selected{% endif %}>SSC</option>
+                <option value="UPSC" {% if organization == 'UPSC' %}selected{% endif %}>UPSC</option>
+                <option value="Railway" {% if organization == 'Railway' %}selected{% endif %}>Railway</option>
+            </select>
+
+            <select name="state">
+                <option value="">States</option>
+                <option value="all_india" {% if state == 'all_india' %}selected{% endif %}>All India</option>
+                <option value="up" {% if state == 'up' %}selected{% endif %}>UP</option>
+                <option value="mp" {% if state == 'mp' %}selected{% endif %}>MP</option>
+            </select>
+
+            <button type="submit" class="btn-search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </button>
+        </form>
+    </div>
+
+    <!-- UPDATES GRID -->
+    <div class="updates-grid">
+        {% for item in updates %}
+        <div class="job-card">
+            <div class="badge-row">
+                <span class="badge {% if item.category == 'job' %}bg-job{% else %}bg-result{% endif %}">
+                    {{ item.get_category_display }}
+                </span>
+                <span class="badge bg-org">{{ item.organization|default:"Other" }}</span>
+                <span class="badge bg-state"><i class="fa-solid fa-location-dot"></i> {{ item.get_state_display }}</span>
+            </div>
+
+            <h3>{{ item.title }}</h3>
+
+            <div class="job-info-row">
+                <i class="fa-regular fa-calendar-days"></i>
+                <span>{{ item.date|default:"Rolling Update" }}</span>
+            </div>
+
+            <div class="card-actions">
+                <a href="{% url 'govt_update_detail' item.id %}" class="btn btn-details">
+                    Details
+                </a>
+
+                {% if user.is_authenticated %}
+                    <a href="{% url 'toggle_save_update' item.id %}" class="btn btn-save {% if item.id in saved_ids %}active{% endif %}">
+                        <i class="fa-{% if item.id in saved_ids %}solid{% else %}regular{% endif %} fa-heart"></i>
+                    </a>
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn btn-save" title="Login to Save">
+                        <i class="fa-regular fa-heart"></i>
+                    </a>
+                {% endif %}
+
+                {% if item.official_link %}
+                    <a href="{{ item.official_link }}" target="_blank" class="btn btn-official">
+                        <i class="fa-solid fa-up-right-from-square"></i>
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+        {% empty %}
+        <div style="grid-column: 1/-1; text-align: center; padding: 50px;">
+            <i class="fa-solid fa-folder-open" style="font-size: 3rem; color: #cbd5e1; margin-bottom: 20px;"></i>
+            <p style="color: #64748b;">No updates found matching your criteria.</p>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+
+{% endblock %}

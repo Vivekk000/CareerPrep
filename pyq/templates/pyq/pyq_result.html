@@ -1,0 +1,539 @@
+{% extends "base.html" %}
+
+{% block content %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+:root {
+    --bg: #f5f7fb;
+    --card: #ffffff;
+    --primary: #2563eb;
+    --primary-dark: #1e40af;
+    --primary-light: #eff6ff;
+    --success: #10b981;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --text-dark: #1e293b;
+    --text-muted: #64748b;
+    --border: #e5e7eb;
+}
+
+body {
+    background: var(--bg);
+}
+
+/* PAGE */
+.result-wrapper {
+    max-width: 1000px;
+    margin: 35px auto;
+    padding: 0 15px;
+}
+
+/* RESULT CARD */
+.result-card {
+    background: var(--card);
+    color: var(--text-dark);
+    border-radius: 24px;
+    padding: 40px;
+    text-align: center;
+    border: 1px solid var(--border);
+    border-top: 5px solid var(--primary);
+    box-shadow: 0 20px 50px rgba(37,99,235,0.15);
+    margin-bottom: 30px;
+    position: relative;
+    overflow: hidden;
+    animation: slideUp 0.6s ease;
+}
+
+.result-card::before {
+    content: "";
+    position: absolute;
+    top: -100px;
+    right: -100px;
+    width: 220px;
+    height: 220px;
+    background: radial-gradient(circle, rgba(37,99,235,0.22), transparent 65%);
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(35px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* SCORE CIRCLE */
+.percentage-circle {
+    width: 135px;
+    height: 135px;
+    border-radius: 50%;
+    border: 7px solid #e5e7eb;
+    border-top-color: var(--primary);
+    margin: 0 auto 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    font-weight: 900;
+    color: var(--primary);
+    background: var(--primary-light);
+    animation: rotateCircle 1.4s ease;
+}
+
+@keyframes rotateCircle {
+    from {
+        transform: rotate(-180deg) scale(0.8);
+        opacity: 0;
+    }
+    to {
+        transform: rotate(0) scale(1);
+        opacity: 1;
+    }
+}
+
+.meta-info h1 {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 900;
+    color: var(--text-dark);
+}
+
+.meta-pills {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 15px;
+    flex-wrap: wrap;
+}
+
+.pill {
+    background: var(--primary-light);
+    color: var(--primary);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* STATS */
+.stats-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 14px;
+    margin-top: 30px;
+}
+
+.stat-mini-card {
+    background: #f8fafc;
+    padding: 14px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    transition: 0.3s;
+}
+
+.stat-mini-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 25px rgba(37,99,235,0.18);
+}
+
+.stat-mini-card h4 {
+    margin: 0;
+    font-size: 22px;
+    color: var(--text-dark);
+}
+
+.stat-mini-card p {
+    margin: 5px 0 0;
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    font-weight: 800;
+}
+
+/* ACTION BUTTONS */
+.actions-bar {
+    display: flex;
+    gap: 12px;
+    margin-top: 28px;
+}
+
+.btn-action {
+    flex: 1;
+    padding: 13px;
+    border-radius: 12px;
+    text-align: center;
+    text-decoration: none;
+    font-weight: 800;
+    font-size: 14px;
+    transition: 0.3s;
+}
+
+.btn-action:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 22px rgba(37,99,235,0.25);
+}
+
+.btn-view {
+    background: var(--primary);
+    color: white;
+}
+
+.btn-retry {
+    background: var(--warning);
+    color: white;
+}
+
+/* SECTION */
+.section-title {
+    font-size: 20px;
+    font-weight: 900;
+    margin: 38px 0 15px;
+    color: var(--text-dark);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-toggle-review {
+    width: 100%;
+    padding: 15px;
+    background: white;
+    border: 2px dashed #cbd5e1;
+    border-radius: 14px;
+    color: var(--text-dark);
+    font-weight: 800;
+    font-size: 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: 0.3s;
+}
+
+.btn-toggle-review:hover {
+    border-color: var(--primary);
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+#reviewContent {
+    display: none;
+    margin-top: 22px;
+    animation: fadeSlide 0.45s ease;
+}
+
+@keyframes fadeSlide {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* REVIEW PAPER */
+.paper-sheet {
+    background: white;
+    border-radius: 18px;
+    border: 1px solid var(--border);
+    box-shadow: 0 10px 30px rgba(37,99,235,0.08);
+    overflow: hidden;
+}
+
+.paper-question-row {
+    padding: 25px;
+    border-bottom: 1px solid #f1f5f9;
+    transition: 0.25s;
+}
+
+.paper-question-row:hover {
+    background: #f8fafc;
+}
+
+.q-badge {
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 900;
+}
+
+.is-correct {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.is-wrong {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.is-skipped {
+    background: #f1f5f9;
+    color: var(--primary);
+}
+
+.review-q-text {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--text-dark);
+    margin: 14px 0;
+    line-height: 1.5;
+}
+
+.review-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 10px;
+}
+
+.opt-static {
+    padding: 11px 13px;
+    border-radius: 10px;
+    border: 1px solid #e5e7eb;
+    font-size: 13px;
+    background: #f8fafc;
+    color: var(--text-dark);
+}
+
+.opt-correct {
+    background: #dcfce7;
+    border-color: #22c55e;
+    color: #166534;
+    font-weight: 800;
+}
+
+.opt-wrong {
+    background: #fee2e2;
+    border-color: #ef4444;
+    color: #991b1b;
+    font-weight: 800;
+}
+
+.explanation-box {
+    background: #fffbeb;
+    padding: 13px;
+    border-radius: 10px;
+    border-left: 4px solid var(--warning);
+    font-size: 13px;
+    margin-top: 15px;
+    color: #78350f;
+}
+
+/* SCROLL TOP */
+#scrollTopBtn {
+    display: none;
+    position: fixed;
+    bottom: 25px;
+    right: 25px;
+    width: 45px;
+    height: 45px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(37,99,235,0.3);
+    z-index: 1000;
+    transition: 0.3s;
+    font-size: 18px;
+}
+
+#scrollTopBtn:hover {
+    transform: translateY(-5px);
+    background: var(--primary-dark);
+}
+
+@media (max-width: 768px) {
+    .result-card {
+        padding: 26px;
+    }
+
+    .actions-bar {
+        flex-direction: column;
+    }
+}
+</style>
+
+<div class="result-wrapper">
+
+    <div class="result-card">
+        <div class="percentage-circle" data-score="{{ attempt.percentage }}">
+            {{ attempt.percentage }}%
+        </div>
+
+        <div class="meta-info">
+            <h1><i class="fa-solid fa-circle-check" style="color: var(--primary);"></i> Quiz Completed</h1>
+
+            <div class="meta-pills">
+                <span class="pill">
+                    <i class="fa-solid fa-file-lines"></i>
+                    {{ attempt.source_pdf.title|truncatechars:20 }}
+                </span>
+
+                <span class="pill">
+                    <i class="fa-solid fa-calendar-day"></i>
+                    {{ attempt.source_pdf.year }}
+                </span>
+            </div>
+        </div>
+
+        <div class="stats-container">
+            <div class="stat-mini-card">
+                <h4>{{ attempt.total_questions }}</h4>
+                <p>Total</p>
+            </div>
+
+            <div class="stat-mini-card" style="border-bottom: 3px solid var(--success);">
+                <h4>{{ attempt.correct_answers }}</h4>
+                <p>Correct</p>
+            </div>
+
+            <div class="stat-mini-card" style="border-bottom: 3px solid var(--danger);">
+                <h4>{{ attempt.wrong_answers }}</h4>
+                <p>Wrong</p>
+            </div>
+
+            <div class="stat-mini-card" style="border-bottom: 3px solid var(--warning);">
+                <h4>{{ attempt.unanswered }}</h4>
+                <p>Skipped</p>
+            </div>
+        </div>
+
+        <div class="actions-bar">
+            <a href="{% url 'pyq_detail' attempt.source_pdf.id %}" class="btn-action btn-view">
+                <i class="fa-solid fa-eye"></i> View Paper
+            </a>
+
+            <a href="{% url 'start_pyq_quiz' attempt.source_pdf.id %}" class="btn-action btn-retry">
+                <i class="fa-solid fa-rotate-right"></i> Retry
+            </a>
+        </div>
+    </div>
+
+    <div class="section-title">
+        <i class="fa-solid fa-list-check"></i> Analysis
+    </div>
+
+    <button class="btn-toggle-review" id="reviewBtn" onclick="toggleReview()">
+        <i class="fa-solid fa-chevron-down"></i> Click to Review Questions
+    </button>
+
+    <div id="reviewContent">
+        <div class="paper-sheet">
+            {% for item in answers %}
+            <div class="paper-question-row">
+
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span style="font-size:11px; font-weight:900; color:var(--primary);">
+                        <i class="fa-solid fa-tag"></i> {{ item.question.detected_subject }}
+                    </span>
+
+                    {% if item.is_correct %}
+                        <span class="q-badge is-correct">
+                            <i class="fa-solid fa-check"></i> CORRECT
+                        </span>
+                    {% elif item.selected_answer %}
+                        <span class="q-badge is-wrong">
+                            <i class="fa-solid fa-xmark"></i> WRONG
+                        </span>
+                    {% else %}
+                        <span class="q-badge is-skipped">
+                            <i class="fa-solid fa-forward"></i> SKIPPED
+                        </span>
+                    {% endif %}
+                </div>
+
+                <div class="review-q-text">
+                    Q{{ item.question.question_number }}. {{ item.question.question_text }}
+                </div>
+
+                <div class="review-options">
+                    <div class="opt-static {% if item.question.correct_answer == 'option1' %}opt-correct{% elif item.selected_answer == 'option1' and not item.is_correct %}opt-wrong{% endif %}">
+                        (a) {{ item.question.option1 }}
+                    </div>
+
+                    <div class="opt-static {% if item.question.correct_answer == 'option2' %}opt-correct{% elif item.selected_answer == 'option2' and not item.is_correct %}opt-wrong{% endif %}">
+                        (b) {{ item.question.option2 }}
+                    </div>
+
+                    <div class="opt-static {% if item.question.correct_answer == 'option3' %}opt-correct{% elif item.selected_answer == 'option3' and not item.is_correct %}opt-wrong{% endif %}">
+                        (c) {{ item.question.option3 }}
+                    </div>
+
+                    <div class="opt-static {% if item.question.correct_answer == 'option4' %}opt-correct{% elif item.selected_answer == 'option4' and not item.is_correct %}opt-wrong{% endif %}">
+                        (d) {{ item.question.option4 }}
+                    </div>
+                </div>
+
+                {% if item.question.explanation %}
+                <div class="explanation-box">
+                    <strong><i class="fa-solid fa-lightbulb"></i> Explanation:</strong><br>
+                    {{ item.question.explanation }}
+                </div>
+                {% endif %}
+
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<button id="scrollTopBtn" onclick="scrollToTop()">
+    <i class="fa-solid fa-arrow-up"></i>
+</button>
+
+<script>
+function animateScore() {
+    const scoreEl = document.querySelector(".percentage-circle");
+    if (!scoreEl) return;
+
+    const finalScore = parseInt(scoreEl.dataset.score) || 0;
+    let count = 0;
+
+    const interval = setInterval(() => {
+        scoreEl.innerText = count + "%";
+        if (count >= finalScore) {
+            clearInterval(interval);
+        }
+        count++;
+    }, 18);
+}
+
+function toggleReview() {
+    const content = document.getElementById("reviewContent");
+    const btn = document.getElementById("reviewBtn");
+
+    if (content.style.display === "block") {
+        content.style.display = "none";
+        btn.innerHTML = '<i class="fa-solid fa-chevron-down"></i> Click to Review Questions';
+    } else {
+        content.style.display = "block";
+        btn.innerHTML = '<i class="fa-solid fa-chevron-up"></i> Hide Review';
+    }
+}
+
+const topBtn = document.getElementById("scrollTopBtn");
+
+window.onscroll = function() {
+    if (document.body.scrollTop > 400 || document.documentElement.scrollTop > 400) {
+        topBtn.style.display = "block";
+    } else {
+        topBtn.style.display = "none";
+    }
+};
+
+function scrollToTop() {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+window.addEventListener("load", animateScore);
+</script>
+
+{% endblock %}

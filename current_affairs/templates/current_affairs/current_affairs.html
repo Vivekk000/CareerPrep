@@ -1,0 +1,318 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<!-- Added Animate.css for quick, clean entry animations -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+<style>
+    :root {
+        --primary-blue: #1e40af;
+        --secondary-blue: #3b82f6;
+        --accent-blue: #eff6ff;
+        --text-dark: #1e293b;
+        --text-light: #64748b;
+    }
+
+    .ca-wrapper {
+        max-width: 1200px;
+        margin: 60px auto;
+        padding: 0 20px;
+    }
+
+    /* Heading Animation */
+    .ca-header {
+        text-align: center;
+        margin-bottom: 50px;
+    }
+
+    .ca-header h1 {
+        font-size: 42px;
+        color: var(--primary-blue);
+        font-weight: 800;
+        margin-bottom: 12px;
+        letter-spacing: -1px;
+    }
+
+    .ca-header p {
+        color: var(--text-light);
+        font-size: 18px;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    /* Refined Filter Buttons */
+    .filter-box {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        margin-bottom: 30px;
+    }
+
+    .filter-btn {
+        padding: 12px 24px;
+        border-radius: 50px;
+        border: 2px solid var(--secondary-blue);
+        text-decoration: none;
+        color: var(--secondary-blue);
+        font-weight: 700;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .filter-btn:hover,
+    .filter-btn.active {
+        background: var(--secondary-blue);
+        color: white;
+        box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+        transform: translateY(-2px);
+    }
+
+    /* Categorization Chips */
+    .category-box {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 45px;
+        background: #f8fafc;
+        padding: 15px;
+        border-radius: 15px;
+    }
+
+    .cat-link {
+        padding: 8px 16px;
+        background: white;
+        color: var(--text-dark);
+        text-decoration: none;
+        border-radius: 12px;
+        font-size: 14px;
+        font-weight: 500;
+        border: 1px solid #e2e8f0;
+        transition: 0.2s;
+    }
+
+    .cat-link:hover,
+    .cat-link.active {
+        background: var(--primary-blue);
+        color: white;
+        border-color: var(--primary-blue);
+    }
+
+    /* News Grid & Modern Cards */
+    .news-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 30px;
+    }
+
+    .news-card {
+        background: white;
+        border-radius: 24px;
+        overflow: hidden;
+        border: 1px solid #f1f5f9;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        transition: all 0.4s ease;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .news-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 40px rgba(30, 64, 175, 0.15);
+    }
+
+    .news-img-container {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .news-img {
+        width: 100%;
+        height: 220px;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+    }
+
+    .news-card:hover .news-img {
+        transform: scale(1.05);
+    }
+
+    .news-content {
+        padding: 24px;
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .news-title {
+        font-size: 20px;
+        color: var(--text-dark);
+        margin-bottom: 12px;
+        line-height: 1.3;
+        font-weight: 700;
+    }
+
+    .news-desc {
+        font-size: 15px;
+        color: var(--text-light);
+        line-height: 1.6;
+        margin-bottom: 20px;
+    }
+
+    .news-meta {
+        font-size: 13px;
+        color: var(--primary-blue);
+        font-weight: 600;
+        margin-top: auto;
+        padding-top: 15px;
+        border-top: 1px dashed #e2e8f0;
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .read-btn {
+        margin-top: 15px;
+        text-align: center;
+        background: var(--primary-blue);
+        color: white;
+        padding: 12px;
+        border-radius: 12px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: 0.3s;
+    }
+
+    .read-btn:hover {
+        background: #172554;
+    }
+
+    .empty-msg {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 60px;
+        background: #f1f5f9;
+        border-radius: 20px;
+        color: var(--text-light);
+    }
+
+    /* Back to Top Button */
+    #backToTop {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        width: 50px;
+        height: 50px;
+        background: var(--primary-blue);
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        opacity: 0; /* Hidden by default */
+        visibility: hidden;
+        transition: all 0.3s ease;
+        z-index: 1000;
+        cursor: pointer;
+        border: none;
+        font-size: 20px;
+    }
+
+    #backToTop.show {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    #backToTop:hover {
+        background: var(--secondary-blue);
+        transform: translateY(-5px);
+    }
+</style>
+
+<div class="ca-wrapper">
+
+    <!-- Header with Entry Animation -->
+    <div class="ca-header animate__animated animate__fadeInDown">
+        <h1>Current Affairs</h1>
+        <p>Stay ahead with daily exam-focused updates curated for success.</p>
+    </div>
+
+    <!-- Language & Action Filters -->
+    <div class="filter-box animate__animated animate__fadeIn animate__delay-1s">
+        <a href="?lang=en" class="filter-btn {% if selected_lang == 'en' %}active{% endif %}">English</a>
+        <a href="?lang=hi" class="filter-btn {% if selected_lang == 'hi' %}active{% endif %}">हिंदी</a>
+        <a href="/current-affairs/mcqs/" class="filter-btn" style="border-style: dashed;">Practice MCQs</a>
+    </div>
+
+    <!-- Category Filter -->
+    <div class="category-box animate__animated animate__fadeIn animate__delay-1s">
+        <a href="?lang={{ selected_lang }}" class="cat-link {% if not selected_category %}active{% endif %}">All Updates</a>
+        {% for cat in categories %}
+            <a href="?lang={{ selected_lang }}&category={{ cat.slug }}"
+               class="cat-link {% if selected_category == cat.slug %}active{% endif %}">
+                {{ cat.name }}
+            </a>
+        {% endfor %}
+    </div>
+
+    <!-- News Grid -->
+    <div class="news-grid">
+        {% for item in news %}
+            <div class="news-card animate__animated animate__zoomIn">
+                <div class="news-img-container">
+                    {% if item.image_url %}
+                        <img src="{{ item.image_url }}" class="news-img" alt="{{ item.title }}">
+                    {% else %}
+                        <img src="https://via.placeholder.com/600x350?text=CareerPrep+News" class="news-img" alt="News">
+                    {% endif %}
+                </div>
+
+                <div class="news-content">
+                    <h3 class="news-title">{{ item.title }}</h3>
+                    <p class="news-desc">{{ item.description|truncatewords:22 }}</p>
+
+                    <div class="news-meta">
+                        <span><i class="far fa-folder"></i> {{ item.category.name }}</span>
+                        <span><i class="far fa-calendar-alt"></i> {{ item.news_date }}</span>
+                    </div>
+
+                    {% if item.url %}
+                        <a href="{{ item.url }}" target="_blank" class="read-btn">Read Full Article</a>
+                    {% endif %}
+                </div>
+            </div>
+        {% empty %}
+            <div class="empty-msg animate__animated animate__fadeIn">
+                <p>No current affairs available for this selection.</p>
+            </div>
+        {% endfor %}
+    </div>
+<!-- Back to Top Button -->
+    <button id="backToTop" title="Go to top">
+        ↑
+    </button>
+
+    <script>
+        const backToTopBtn = document.getElementById("backToTop");
+
+        // Show button when user scrolls down 300px
+        window.onscroll = function() {
+            if (document.body.scrollTop > 300 || document.documentElement.scrollTop > 300) {
+                backToTopBtn.classList.add("show");
+            } else {
+                backToTopBtn.classList.remove("show");
+            }
+        };
+
+        // Smooth scroll to top when clicked
+        backToTopBtn.addEventListener("click", function() {
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+        });
+    </script>
+</div>
+
+{% endblock %}

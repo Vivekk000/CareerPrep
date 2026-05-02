@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PYQ Upload - Step 1</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg-light: #f8fafc;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --white: #ffffff;
+            --border: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-light);
+            margin: 0;
+            padding: 0;
+            color: var(--text-main);
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 60px auto;
+            background: var(--white);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+        }
+
+        /* ===== PROGRESS INDICATOR ===== */
+        .progress-stepper {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 35px;
+            position: relative;
+        }
+
+        .step {
+            z-index: 1;
+            text-align: center;
+            flex: 1;
+        }
+
+        .step-icon {
+            width: 35px;
+            height: 35px;
+            background: #d1d5db;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 8px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .step.active .step-icon {
+            background: var(--primary);
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.2);
+        }
+
+        .step-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .step.active .step-label { color: var(--primary); }
+
+        h1 {
+            font-size: 26px;
+            font-weight: 800;
+            margin-bottom: 30px;
+            text-align: center;
+            letter-spacing: -0.5px;
+        }
+
+        /* ===== FORM ELEMENTS ===== */
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            font-size: 15px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+            background: #fcfcfd;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: var(--white);
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+        }
+
+        .checkbox-card {
+            background: #f1f5f9;
+            padding: 15px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 25px;
+        }
+
+        .checkbox-card:hover { background: #e2e8f0; }
+
+        .checkbox-card input {
+            width: 18px;
+            height: 18px;
+            margin-right: 12px;
+            cursor: pointer;
+        }
+
+        .btn-next {
+            margin-top: 30px;
+            width: 100%;
+            background: var(--primary);
+            color: var(--white);
+            border: none;
+            padding: 16px;
+            border-radius: 14px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s;
+        }
+
+        .btn-next:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 5px 15px rgba(37, 99, 235, 0.3);
+        }
+
+        .note-box {
+            margin-top: 25px;
+            padding: 15px;
+            background: #fffbeb;
+            border-radius: 10px;
+            border-left: 4px solid #f59e0b;
+            font-size: 13px;
+            color: #92400e;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        /* Django Messages */
+        .error { background: #fee2e2; color: #991b1b; padding: 12px; border-radius: 8px; margin-bottom: 20px; font-size: 14px; font-weight: 500; border: 1px solid #fecaca; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="progress-stepper">
+            <div class="step active">
+                <div class="step-icon">1</div>
+                <div class="step-label">Details</div>
+            </div>
+            <div class="step">
+                <div class="step-icon">2</div>
+                <div class="step-label">Upload PDF</div>
+            </div>
+            <div class="step">
+                <div class="step-icon">3</div>
+                <div class="step-label">Processing</div>
+            </div>
+        </div>
+
+        <h1>Enter Paper Details</h1>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="error">
+                    <i class="fa-solid fa-circle-exclamation"></i> {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="input-group">
+                <label for="exam"><i class="fa-solid fa-graduation-cap"></i> Select Exam</label>
+                <select name="exam" id="exam" required>
+                    <option value="">Choose an exam...</option>
+                    {% for exam in exams %}
+                        <option value="{{ exam.id }}">{{ exam.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div class="input-group">
+                    <label for="year"><i class="fa-solid fa-calendar-days"></i> Year</label>
+                    <input type="text" name="year" id="year" placeholder="e.g. 2024" required>
+                </div>
+                <div class="input-group">
+                    <label for="tier"><i class="fa-solid fa-layer-group"></i> Tier</label>
+                    <select name="tier" id="tier" required>
+                        <option value="">Select...</option>
+                        <option value="tier1">Tier 1</option>
+                        <option value="tier2">Tier 2</option>
+                        <option value="mixed">Mixed</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="shift"><i class="fa-solid fa-clock"></i> Shift / Slot Details</label>
+                <input type="text" name="shift" id="shift" placeholder="e.g. 15 March Shift 1">
+            </div>
+
+            <div class="input-group">
+                <label for="title"><i class="fa-solid fa-pen-to-square"></i> Full Paper Title</label>
+                <input type="text" name="title" id="title" placeholder="e.g. SSC CGL 2024 Prelims Official Paper" required>
+            </div>
+
+            <label class="checkbox-card">
+                <input type="checkbox" name="contains_solutions" id="contains_solutions">
+                <span style="font-size: 14px; font-weight: 600;">This PDF includes Solutions / Explanations</span>
+            </label>
+
+            <button type="submit" class="btn-next">
+                Go to Upload Step <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </form>
+
+        <div class="note-box">
+            <i class="fa-solid fa-circle-info"></i>
+            <span><strong>Quick Note:</strong> You will upload the PDF file in the next step. Please ensure details are correct.</span>
+        </div>
+    </div>
+
+</body>
+</html>

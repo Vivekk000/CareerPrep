@@ -1,0 +1,368 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<!-- FontAwesome for Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<style>
+    :root {
+        --primary: #2563eb;
+        --primary-dark: #1e40af;
+        --bg-glass: rgba(255, 255, 255, 0.9);
+        --text-main: #1e293b;
+        --text-muted: #64748b;
+        --success: #10b981;
+    }
+
+    .mcq-page {
+        max-width: 900px; /* Narrower for better readability */
+        margin: 20px auto 80px auto;
+        padding: 0 15px;
+        font-family: 'Inter', sans-serif;
+    }
+
+    /* Floating Back Button */
+    .back-nav {
+        margin-bottom: 20px;
+        display: inline-block;
+    }
+
+    .btn-back {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--text-muted);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+        transition: 0.2s;
+    }
+
+    .btn-back:hover {
+        color: var(--primary);
+        transform: translateX(-5px);
+    }
+
+    /* Hero Section */
+    .mcq-hero {
+        background: white;
+        border-radius: 24px;
+        padding: 40px 20px;
+        margin-bottom: 30px;
+        text-align: center;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+        border: 1px solid #f1f5f9;
+    }
+
+    .mcq-hero h1 {
+        color: var(--text-main);
+        font-size: 2rem;
+        font-weight: 800;
+        margin-bottom: 10px;
+    }
+
+    /* Filters Styles */
+    .filter-section {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        margin-bottom: 30px;
+        align-items: center;
+    }
+
+    .lang-toggle {
+        background: #f1f5f9;
+        padding: 5px;
+        border-radius: 50px;
+        display: flex;
+        gap: 5px;
+    }
+
+    .lang-btn {
+        padding: 8px 25px;
+        border-radius: 50px;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--text-muted);
+        transition: 0.3s;
+    }
+
+    .lang-btn.active {
+        background: var(--primary);
+        color: white;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+    }
+
+    .cat-scroll-container {
+        display: flex;
+        gap: 10px;
+        overflow-x: auto;
+        padding-bottom: 10px;
+        width: 100%;
+        justify-content: center;
+    }
+
+    .cat-btn {
+        white-space: nowrap;
+        padding: 8px 18px;
+        border-radius: 12px;
+        background: white;
+        color: var(--text-muted);
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+        border: 1px solid #e2e8f0;
+        transition: 0.2s;
+    }
+
+    .cat-btn:hover, .cat-btn.active {
+        border-color: var(--primary);
+        color: var(--primary);
+        background: #eff6ff;
+    }
+
+    /* MCQ Card Styles */
+    .mcq-card {
+        background: white;
+        border-radius: 20px;
+        padding: 25px;
+        margin-bottom: 25px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.04);
+        border: 1px solid #f1f5f9;
+        transition: transform 0.3s ease;
+    }
+
+    .mcq-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .mcq-card-meta {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 15px;
+    }
+
+    .category-badge {
+        background: #fdf2f8;
+        color: #be185d;
+        padding: 4px 12px;
+        border-radius: 8px;
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+    }
+
+    .news-context {
+        background: #f8fafc;
+        padding: 12px;
+        border-radius: 12px;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        margin-bottom: 18px;
+        border-left: 3px solid #cbd5e1;
+    }
+
+    .question-text {
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: var(--text-main);
+        line-height: 1.5;
+        margin-bottom: 20px;
+    }
+
+    /* Interactive Options */
+    .options-container {
+        display: grid;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .option-item {
+        padding: 14px 18px;
+        border-radius: 12px;
+        background: white;
+        border: 1.5px solid #e2e8f0;
+        color: var(--text-main);
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .option-item:hover {
+        border-color: var(--primary);
+        background: #f0f7ff;
+    }
+
+    .option-prefix {
+        width: 28px;
+        height: 28px;
+        background: #f1f5f9;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 800;
+        color: var(--text-muted);
+    }
+
+    /* Answer UI */
+    .show-answer-btn {
+        width: 100%;
+        padding: 12px;
+        border: none;
+        background: #f1f5f9;
+        color: var(--primary);
+        border-radius: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .show-answer-btn:hover {
+        background: var(--primary);
+        color: white;
+    }
+
+    .answer-panel {
+        display: none;
+        margin-top: 15px;
+        padding: 20px;
+        border-radius: 16px;
+        background: #ecfdf5;
+        border: 1px solid #10b98133;
+        animation: slideDown 0.3s ease-out;
+    }
+
+    @keyframes slideDown {
+        from { opacity: 0; transform: translateY(-10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .correct-label {
+        color: var(--success);
+        font-weight: 800;
+        font-size: 0.9rem;
+        display: block;
+        margin-bottom: 8px;
+    }
+
+    .explanation-text {
+        font-size: 0.95rem;
+        color: #065f46;
+        line-height: 1.6;
+    }
+</style>
+
+<div class="mcq-page">
+    
+    <!-- Back Button -->
+    <div class="back-nav">
+        <a href="/current-affairs/" class="btn-back">
+            <i class="fa-solid fa-arrow-left"></i> Back to Previous
+        </a>
+    </div>
+
+    <!-- Hero Section -->
+    <div class="mcq-hero">
+        <h1>Practice MCQs</h1>
+        <p>Curated Daily Current Affairs Questions</p>
+    </div>
+
+    <!-- Filters Section -->
+    <div class="filter-section">
+        <div class="lang-toggle">
+            <a href="?lang=en" class="lang-btn {% if selected_lang == 'en' %}active{% endif %}">English</a>
+            <a href="?lang=hi" class="lang-btn {% if selected_lang == 'hi' %}active{% endif %}">हिंदी</a>
+        </div>
+
+        <div class="cat-scroll-container">
+            <a href="?lang={{ selected_lang }}" class="cat-btn {% if not selected_category %}active{% endif %}">All Categories</a>
+            {% for cat in categories %}
+            <a href="?lang={{ selected_lang }}&category={{ cat.slug }}" class="cat-btn {% if selected_category == cat.slug %}active{% endif %}">
+                {{ cat.name }}
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- MCQ List -->
+    <div class="mcq-list">
+        {% for mcq in mcqs %}
+        <div class="mcq-card">
+            <div class="mcq-card-meta">
+                <span class="category-badge">{{ mcq.current_affair.category.name }}</span>
+                <span style="font-size: 12px; color: var(--text-muted);">
+                    <i class="fa-regular fa-calendar"></i> {{ mcq.current_affair.news_date }}
+                </span>
+            </div>
+
+            <div class="news-context">
+                <strong>Context:</strong> {{ mcq.current_affair.title }}
+            </div>
+
+            <div class="question-text">
+                {{ forloop.counter }}. {{ mcq.question }}
+            </div>
+
+            <div class="options-container">
+                <div class="option-item"><span class="option-prefix">A</span> {{ mcq.option1 }}</div>
+                <div class="option-item"><span class="option-prefix">B</span> {{ mcq.option2 }}</div>
+                <div class="option-item"><span class="option-prefix">C</span> {{ mcq.option3 }}</div>
+                <div class="option-item"><span class="option-prefix">D</span> {{ mcq.option4 }}</div>
+            </div>
+
+            <button class="show-answer-btn" onclick="toggleAnswer('ans{{ mcq.id }}', this)">
+                <i class="fa-solid fa-eye"></i> Show Correct Answer
+            </button>
+
+            <div class="answer-panel" id="ans{{ mcq.id }}">
+                <span class="correct-label"><i class="fa-solid fa-circle-check"></i> CORRECT ANSWER</span>
+                <p style="font-weight: 700; color: #064e3b; margin-bottom: 12px;">
+                    {% if mcq.correct_answer == 'option1' %}[A] {{ mcq.option1 }}
+                    {% elif mcq.correct_answer == 'option2' %}[B] {{ mcq.option2 }}
+                    {% elif mcq.correct_answer == 'option3' %}[C] {{ mcq.option3 }}
+                    {% elif mcq.correct_answer == 'option4' %}[D] {{ mcq.option4 }}
+                    {% endif %}
+                </p>
+
+                {% if mcq.explanation %}
+                <div class="explanation-text">
+                    <strong>Explanation:</strong> {{ mcq.explanation }}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% empty %}
+        <div class="mcq-hero" style="padding: 60px;">
+            <i class="fa-solid fa-folder-open" style="font-size: 3rem; color: #e2e8f0; margin-bottom: 20px; display: block;"></i>
+            <p>No questions found for this selection.</p>
+            <a href="?lang={{ selected_lang }}" class="btn-back" style="justify-content: center; margin-top: 15px;">View All MCQs</a>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+
+<script>
+    function toggleAnswer(id, btn) {
+        const box = document.getElementById(id);
+        if (box.style.display === "block") {
+            box.style.display = "none";
+            btn.innerHTML = '<i class="fa-solid fa-eye"></i> Show Correct Answer';
+            btn.style.background = "#f1f5f9";
+            btn.style.color = "var(--primary)";
+        } else {
+            box.style.display = "block";
+            btn.innerHTML = '<i class="fa-solid fa-eye-slash"></i> Hide Answer';
+            btn.style.background = "var(--primary)";
+            btn.style.color = "white";
+        }
+    }
+</script>
+
+{% endblock %}

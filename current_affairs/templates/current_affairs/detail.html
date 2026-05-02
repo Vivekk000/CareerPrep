@@ -1,0 +1,349 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<!-- FontAwesome for Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<style>
+    :root {
+        --glass-bg: rgba(255, 255, 255, 0.95);
+        --primary: #2563eb;
+        --primary-dark: #1d4ed8;
+        --accent: #f8fafc;
+        --text-dark: #0f172a;
+        --text-muted: #64748b;
+    }
+
+    .detail-page {
+        background: radial-gradient(circle at top right, #eff6ff, #f8fafc);
+        min-height: 100vh;
+        padding: 40px 20px;
+        font-family: 'Inter', sans-serif;
+    }
+
+    /* Floating Back Button */
+    .top-nav {
+        max-width: 1000px;
+        margin: 0 auto 25px auto;
+    }
+
+    .btn-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--text-muted);
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 14px;
+        transition: 0.3s;
+        padding: 8px 16px;
+        background: white;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+    }
+
+    .btn-back:hover {
+        color: var(--primary);
+        border-color: var(--primary);
+        transform: translateX(-5px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+
+    /* Main Card */
+    .detail-card {
+        max-width: 1000px;
+        margin: auto;
+        background: white;
+        border-radius: 32px;
+        overflow: hidden;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    /* Header Section */
+    .detail-header {
+        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+        padding: 50px 40px;
+        color: white;
+        position: relative;
+    }
+
+    .detail-title {
+        font-size: 32px;
+        font-weight: 800;
+        margin-bottom: 20px;
+        line-height: 1.2;
+    }
+
+    .header-badges {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .glass-badge {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        color: #bfdbfe;
+        padding: 6px 16px;
+        border-radius: 50px;
+        font-size: 12px;
+        font-weight: 700;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .save-action-wrapper {
+        position: absolute;
+        top: 50px;
+        right: 40px;
+    }
+
+    .btn-save-job {
+        background: var(--primary);
+        color: white;
+        padding: 12px 24px;
+        border-radius: 14px;
+        font-weight: 800;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: 0.3s;
+        box-shadow: 0 10px 20px rgba(37, 99, 235, 0.2);
+    }
+
+    .btn-save-job:hover {
+        background: white;
+        color: var(--primary);
+        transform: translateY(-2px);
+    }
+
+    /* Info Grid */
+    .content-body {
+        padding: 40px;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+        margin-bottom: 40px;
+    }
+
+    .info-tile {
+        background: #f8fafc;
+        border: 1px solid #f1f5f9;
+        padding: 20px;
+        border-radius: 20px;
+        transition: 0.3s;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .info-tile:hover {
+        background: white;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.03);
+        border-color: var(--primary);
+    }
+
+    .info-tile i {
+        color: var(--primary);
+        font-size: 20px;
+        margin-bottom: 5px;
+    }
+
+    .info-tile label {
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        letter-spacing: 0.5px;
+    }
+
+    .info-tile span {
+        font-size: 16px;
+        font-weight: 800;
+        color: var(--text-dark);
+    }
+
+    /* Content Sections */
+    .description-sections {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 25px;
+    }
+
+    .detail-section {
+        background: white;
+        border: 1px solid #f1f5f9;
+        padding: 25px;
+        border-radius: 24px;
+    }
+
+    .detail-section h3 {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--primary);
+        font-size: 18px;
+        font-weight: 800;
+        margin-bottom: 15px;
+    }
+
+    .detail-section p {
+        color: #475569;
+        line-height: 1.7;
+        font-size: 15px;
+    }
+
+    /* Footer Buttons */
+    .action-footer {
+        display: flex;
+        gap: 15px;
+        margin-top: 40px;
+        padding-top: 30px;
+        border-top: 1px solid #f1f5f9;
+    }
+
+    .btn-apply-primary {
+        flex: 2;
+        background: var(--primary);
+        color: white;
+        padding: 16px;
+        border-radius: 16px;
+        text-align: center;
+        text-decoration: none;
+        font-weight: 800;
+        font-size: 16px;
+        transition: 0.3s;
+    }
+
+    .btn-apply-secondary {
+        flex: 1;
+        background: #f1f5f9;
+        color: var(--text-dark);
+        padding: 16px;
+        border-radius: 16px;
+        text-align: center;
+        text-decoration: none;
+        font-weight: 700;
+    }
+
+    .btn-apply-primary:hover {
+        background: var(--primary-dark);
+        box-shadow: 0 10px 25px rgba(37, 99, 235, 0.3);
+    }
+
+    @media (max-width: 992px) {
+        .info-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 768px) {
+        .detail-header { padding: 40px 20px; }
+        .save-action-wrapper { position: static; margin-bottom: 20px; display: block; }
+        .info-grid { grid-template-columns: 1fr; }
+        .description-sections { grid-template-columns: 1fr; }
+        .action-footer { flex-direction: column; }
+    }
+</style>
+
+<div class="detail-page">
+    
+    <!-- Top Navigation -->
+    <div class="top-nav">
+        <a href="javascript:history.back()" class="btn-back">
+            <i class="fa-solid fa-chevron-left"></i> Back to Jobs
+        </a>
+    </div>
+
+    <div class="detail-card">
+        <!-- Dark Header Section -->
+        <div class="detail-header">
+            <div class="save-action-wrapper">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'toggle_save_update' item.id %}" class="btn-save-job">
+                        {% if is_saved %}
+                            <i class="fa-solid fa-bookmark"></i> Saved
+                        {% else %}
+                            <i class="fa-regular fa-bookmark"></i> Save Job
+                        {% endif %}
+                    </a>
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn-save-job">Login to Save</a>
+                {% endif %}
+            </div>
+
+            <h1 class="detail-title">{{ item.title }}</h1>
+            
+            <div class="header-badges">
+                <span class="glass-badge"><i class="fa-solid fa-layer-group"></i> {{ item.get_category_display }}</span>
+                <span class="glass-badge"><i class="fa-solid fa-building"></i> {{ item.organization|default:"Other" }}</span>
+                <span class="glass-badge"><i class="fa-solid fa-location-dot"></i> {{ item.get_state_display }}</span>
+            </div>
+        </div>
+
+        <div class="content-body">
+            <!-- Information Grid -->
+            <div class="info-grid">
+                <div class="info-tile">
+                    <i class="fa-solid fa-user-graduate"></i>
+                    <label>Qualification</label>
+                    <span>{{ item.qualification|default:"Not updated" }}</span>
+                </div>
+                <div class="info-tile">
+                    <i class="fa-solid fa-id-card"></i>
+                    <label>Age Limit</label>
+                    <span>{{ item.age_limit|default:"Not updated" }}</span>
+                </div>
+                <div class="info-tile">
+                    <i class="fa-solid fa-users"></i>
+                    <label>Total Posts</label>
+                    <span>{{ item.total_posts|default:"N/A" }}</span>
+                </div>
+                <div class="info-tile">
+                    <i class="fa-solid fa-calendar-check"></i>
+                    <label>Last Date</label>
+                    <span>{{ item.date|default:"Not available" }}</span>
+                </div>
+                <div class="info-tile">
+                    <i class="fa-solid fa-credit-card"></i>
+                    <label>Application Fee</label>
+                    <span>{{ item.application_fee|default:"Free / Not updated" }}</span>
+                </div>
+                <div class="info-tile">
+                    <i class="fa-solid fa-link"></i>
+                    <label>Job Source</label>
+                    <span>{{ item.source|default:"CareerPrep Official" }}</span>
+                </div>
+            </div>
+
+            <!-- Description Sections -->
+            <div class="description-sections">
+                <div class="detail-section">
+                    <h3><i class="fa-solid fa-calendar-days"></i> Important Dates</h3>
+                    <p>{{ item.important_dates|linebreaks|default:"Dates will be verified and updated shortly." }}</p>
+                </div>
+                <div class="detail-section">
+                    <h3><i class="fa-solid fa-stairs"></i> Selection Process</h3>
+                    <p>{{ item.selection_process|linebreaks|default:"The selection criteria will be updated once the official notice is verified." }}</p>
+                </div>
+            </div>
+
+            <!-- Footer Actions -->
+            <div class="action-footer">
+                {% if item.official_link %}
+                    <a href="{{ item.official_link }}" target="_blank" class="btn-apply-primary">
+                        <i class="fa-solid fa-paper-plane"></i> Visit Official Website
+                    </a>
+                {% endif %}
+
+                <a href="{{ item.link }}" target="_blank" class="btn-apply-secondary">
+                    <i class="fa-solid fa-up-right-from-square"></i> View Source
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,448 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+.profile-page {
+    max-width: 1100px;
+    margin: 30px auto;
+    padding: 0 20px;
+}
+
+.profile-grid {
+    display: grid;
+    grid-template-columns: 250px 1fr;
+    gap: 20px;
+}
+
+.profile-card,
+.info-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 18px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+}
+
+.profile-card {
+    padding: 18px;
+    text-align: center;
+    height: fit-content;
+}
+
+.profile-avatar {
+    width: 85px;
+    height: 85px;
+    margin: 0 auto 10px;
+    border-radius: 50%;
+    border: 3px solid #dbeafe;
+    position: relative;
+}
+
+.profile-avatar img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.camera-btn {
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    width: 28px;
+    height: 28px;
+    background: #2563eb;
+    color: #ffffff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 0.75rem;
+}
+
+.user-name {
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: #0f172a;
+}
+
+.user-email {
+    font-size: 0.95rem;
+    color: #64748b;
+    margin-bottom: 10px;
+}
+
+.badge {
+    display: inline-block;
+    background: #eff6ff;
+    color: #2563eb;
+    padding: 7px 13px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.completion-box {
+    margin-top: 16px;
+    text-align: left;
+}
+
+.completion-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 8px;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 10px;
+    background: #e5e7eb;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, #2563eb, #60a5fa);
+    border-radius: 999px;
+    animation: fillProgress 1.2s ease forwards;
+}
+
+@keyframes fillProgress {
+    from { width: 0; }
+    to { width: {{ completion }}%; }
+}
+
+.info-card {
+    padding: 22px;
+    margin-bottom: 20px;
+}
+
+.info-card h3 {
+    margin-top: 0;
+    font-size: 1.25rem;
+}
+
+.edit-form {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr) auto;
+    gap: 12px;
+}
+
+.edit-form input {
+    padding: 12px 14px;
+    border: 1px solid #dbe3ef;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    outline: none;
+}
+
+.edit-form input:focus {
+    border-color: #2563eb;
+}
+
+.update-btn {
+    border: none;
+    background: #2563eb;
+    color: white;
+    padding: 12px 18px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+}
+
+.stat-box {
+    background: #f8fafc;
+    border-radius: 15px;
+    padding: 18px;
+    text-align: center;
+}
+
+.stat-box h2 {
+    margin: 0;
+    color: #2563eb;
+    font-size: 1.8rem;
+}
+
+.stat-box p {
+    color: #64748b;
+    font-size: 0.9rem;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 13px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+th {
+    text-align: left;
+    color: #64748b;
+    font-size: 0.85rem;
+}
+
+.score-pill {
+    background: #eff6ff;
+    color: #2563eb;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-weight: 700;
+}
+
+@media(max-width: 900px) {
+    .profile-grid,
+    .edit-form,
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.profile-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 18px;
+    padding: 20px;
+    margin-top: 20px;
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.section-header h3 {
+    color: #0f172a;
+    font-size: 20px;
+    margin: 0;
+}
+
+.view-all-link {
+    color: #2563eb;
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.saved-job-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 14px 0;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.saved-job-item:last-child {
+    border-bottom: none;
+}
+
+.saved-job-item h4 {
+    margin: 0 0 5px;
+    color: #0f172a;
+    font-size: 15px;
+}
+
+.saved-job-item p {
+    margin: 0;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.small-btn {
+    background: #2563eb;
+    color: white;
+    padding: 8px 12px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.empty-text {
+    color: #64748b;
+}
+</style>
+
+<div class="profile-page">
+    <div class="profile-grid">
+
+        <div class="profile-card">
+            <div class="profile-avatar">
+                {% if profile.photo %}
+                    <img src="{{ profile.photo.url }}">
+                {% else %}
+                    <img src="https://cdn-icons-png.flaticon.com/512/6596/6596121.png">
+                {% endif %}
+
+                <form method="POST" enctype="multipart/form-data" id="uploadForm">
+                    {% csrf_token %}
+                    <input type="file" name="photo" id="fileInput" hidden>
+                    <label for="fileInput" class="camera-btn">
+                        <i class="fa-solid fa-camera"></i>
+                    </label>
+                </form>
+            </div>
+
+            <div class="user-name">
+                {{ request.user.first_name }} {{ request.user.last_name }}
+            </div>
+
+            <div class="user-email">
+                {{ request.user.email }}
+            </div>
+
+            <div class="badge">
+                {{ badge_level }}
+            </div>
+
+            <div class="completion-box">
+                <div class="completion-top">
+                    <span>Profile Completion</span>
+                    <span>{{ completion }}%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill"></div>
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <div class="info-card">
+                <h3>Edit Profile</h3>
+
+                <form method="POST" class="edit-form">
+                    {% csrf_token %}
+                    <input type="text" name="first_name" placeholder="First Name" value="{{ request.user.first_name }}">
+                    <input type="text" name="last_name" placeholder="Last Name" value="{{ request.user.last_name }}">
+                    <input type="email" name="email" placeholder="Email Address" value="{{ request.user.email }}">
+                    <button type="submit" class="update-btn">Update</button>
+                </form>
+            </div>
+
+            <div class="info-card">
+                <h3>Performance Overview</h3>
+
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <h2>{{ total_attempts }}</h2>
+                        <p>Attempts</p>
+                    </div>
+
+                    <div class="stat-box">
+                        <h2>{{ total_score }}</h2>
+                        <p>Total Points</p>
+                    </div>
+
+                    <div class="stat-box">
+                        <h2>{{ avg_score }}%</h2>
+                        <p>Accuracy</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <h3>Progress Chart</h3>
+                <canvas id="scoreChart" style="max-height:280px;"></canvas>
+            </div>
+
+            <div class="info-card">
+                <h3>Recent Attempts</h3>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Topic</th>
+                            <th>Score</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for a in recent %}
+                        <tr>
+                            <td>{{ a.topic.name }}</td>
+                            <td><span class="score-pill">{{ a.score }}</span></td>
+                            <td>{{ a.date|date:"d M, Y" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3" style="text-align:center; color:#64748b;">
+                                No attempts yet
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+    <div class="profile-card">
+    <h3>Saved Jobs</h3>
+
+    {% for saved in saved_jobs %}
+        <div class="saved-job-item">
+            <h4>{{ saved.update.title }}</h4>
+            <p>
+                {{ saved.update.organization }}
+                | {{ saved.update.get_state_display }}
+            </p>
+
+            <a href="{% url 'govt_update_detail' saved.update.id %}">
+                View
+            </a>
+        </div>
+    {% empty %}
+        <p>No saved jobs yet.</p>
+    {% endfor %}
+</div>
+</div>
+
+<script>
+document.getElementById("fileInput").onchange = function() {
+    document.getElementById("uploadForm").submit();
+};
+
+const ctx = document.getElementById('scoreChart').getContext('2d');
+
+new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels: {{ labels|safe }},
+        datasets: [{
+            data: {{ scores|safe }},
+            borderColor: '#2563eb',
+            backgroundColor: 'rgba(37,99,235,0.1)',
+            fill: true,
+            tension: 0.35
+        }]
+    },
+    options: {
+        plugins: { legend: { display: false } },
+        scales: {
+            y: { beginAtZero: true },
+            x: { grid: { display: false } }
+        }
+    }
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,209 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+:root {
+    --bg: #f5f7fb;
+    --card: #ffffff;
+    --primary: #2563eb;
+    --primary-light: #eff6ff;
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+    --border: #e5e7eb;
+    --danger: #dc2626;
+}
+
+/* MAIN */
+.main-wrapper {
+    padding: 40px 2rem;
+    min-height: 100vh;
+    background: var(--bg);
+}
+
+/* HEADER */
+.page-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.page-header h1 {
+    font-size: 2.2rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--primary);
+}
+
+.page-header p {
+    color: var(--text-muted);
+}
+
+/* CARD */
+.chart-container,
+.table-container {
+    max-width: 900px;
+    margin: 0 auto 25px;
+    background: var(--card);
+    border-radius: 16px;
+    padding: 25px;
+    border: 1px solid var(--border);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+}
+
+/* CHART */
+.chart-box {
+    height: 380px;
+}
+
+/* TABLE */
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+th {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+td {
+    color: var(--text-main);
+}
+
+.score-badge {
+    color: var(--primary);
+    font-weight: 700;
+}
+
+/* BUTTONS */
+.footer-actions {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 25px;
+}
+
+.btn {
+    padding: 12px 22px;
+    border-radius: 10px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+}
+
+.btn-home {
+    background: var(--primary);
+    color: white;
+}
+
+.btn-reset {
+    background: #fee2e2;
+    color: var(--danger);
+}
+
+.btn:hover {
+    opacity: 0.9;
+}
+</style>
+
+<div class="main-wrapper">
+
+    <div class="page-header">
+        <h1>{{ request.user.username|upper }} Progress</h1>
+        <p>Detailed analysis of your quiz performance</p>
+    </div>
+
+    <!-- CHART -->
+    <div class="chart-container">
+        <div class="chart-box">
+            <canvas id="progressChart"></canvas>
+        </div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="table-container">
+        <h3 style="margin-bottom:15px;">Recent Quiz History</h3>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Topic</th>
+                    <th>Score</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for a in recent %}
+                <tr>
+                    <td>{{ a.topic.name }}</td>
+                    <td class="score-badge">{{ a.score }}%</td>
+                    <td style="color: var(--text-muted);">{{ a.date|date:"d M, Y" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3" style="text-align:center; color: var(--text-muted);">
+                        No data available yet
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- BUTTONS -->
+    <div class="footer-actions">
+        <a href="/dashboard/" class="btn btn-home">Back to Home</a>
+
+        <form method="POST">
+            {% csrf_token %}
+            <button type="submit" name="reset" class="btn btn-reset">
+                Reset Data
+            </button>
+        </form>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const scores = {{ scores|safe }};
+const dates = {{ dates|safe }};
+
+const ctx = document.getElementById('progressChart').getContext('2d');
+
+const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+gradient.addColorStop(0, 'rgba(37, 99, 235, 0.3)');
+gradient.addColorStop(1, 'rgba(37, 99, 235, 0)');
+
+new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels: dates,
+        datasets: [{
+            data: scores,
+            borderColor: '#2563eb',
+            backgroundColor: gradient,
+            fill: true,
+            tension: 0.4,
+            pointBackgroundColor: '#2563eb',
+            pointRadius: 4
+        }]
+    },
+    options: {
+        plugins: { legend: { display: false } },
+        scales: {
+            y: { beginAtZero: true, max: 100 },
+            x: { grid: { display: false } }
+        }
+    }
+});
+</script>
+
+{% endblock %}

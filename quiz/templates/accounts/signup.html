@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- FontAwesome for Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<style>
+    .auth-wrapper {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 80vh;
+        padding: 20px;
+    }
+
+    .auth-card {
+        background: var(--card-bg, #ffffff);
+        color: var(--card-text, #1e293b);
+        width: 100%;
+        max-width: 450px;
+        padding: 40px;
+        border-radius: 20px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        border: 1px solid rgba(255,255,255,0.1);
+        text-align: center;
+    }
+
+    .auth-card h2 {
+        font-size: 28px;
+        font-weight: 800;
+        margin-bottom: 10px;
+        color: var(--accent, #2563eb);
+    }
+
+    .auth-card p {
+        color: #64748b;
+        margin-bottom: 30px;
+        font-size: 14px;
+    }
+
+    /* Form Styling */
+    .form-group {
+        text-align: left;
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--text-main);
+    }
+
+    .input-wrapper {
+        position: relative;
+    }
+
+    .input-wrapper i {
+        position: absolute;
+        left: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94a3b8;
+    }
+
+    .input-wrapper input {
+        width: 100%;
+        padding: 12px 15px 12px 45px;
+        border-radius: 10px;
+        border: 1px solid #e2e8f0;
+        background: #f8fafc;
+        font-family: inherit;
+        font-size: 15px;
+        outline: none;
+        transition: 0.3s;
+        box-sizing: border-box;
+    }
+
+    body.dark-mode .input-wrapper input {
+        background: rgba(0,0,0,0.2);
+        border-color: rgba(255,255,255,0.1);
+        color: white;
+    }
+
+    .input-wrapper input:focus {
+        border-color: var(--accent, #2563eb);
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+    }
+
+    /* Signup Button */
+    .btn-signup {
+        width: 100%;
+        padding: 14px;
+        background: var(--accent, #2563eb);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-size: 16px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: 0.3s;
+        margin-top: 10px;
+    }
+
+    .btn-signup:hover {
+        filter: brightness(1.1);
+        transform: translateY(-2px);
+    }
+
+    .auth-footer {
+        margin-top: 25px;
+        font-size: 14px;
+        color: #64748b;
+    }
+
+    .auth-footer a {
+        color: var(--accent, #2563eb);
+        text-decoration: none;
+        font-weight: 700;
+    }
+
+    .auth-footer a:hover {
+        text-decoration: underline;
+    }
+</style>
+
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <h2>Join CareerPrep</h2>
+        <p>Create your account to start practicing and track your progress.</p>
+
+        <form method="POST">
+            {% csrf_token %}
+            
+            <!-- Django User Form fields loop -->
+            {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                <div class="input-wrapper">
+                    <!-- Dynamic Icons based on field name -->
+                    {% if 'user' in field.name %}
+                        <i class="fa-solid fa-user"></i>
+                    {% elif 'email' in field.name %}
+                        <i class="fa-solid fa-envelope"></i>
+                    {% elif 'password' in field.name %}
+                        <i class="fa-solid fa-lock"></i>
+                    {% else %}
+                        <i class="fa-solid fa-pen"></i>
+                    {% endif %}
+                    
+                    {{ field }}
+                </div>
+                {% if field.errors %}
+                    <small style="color: #ef4444; font-size: 11px;">{{ field.errors.0 }}</small>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            <button type="submit" class="btn-signup">Create Account</button>
+        </form>
+
+        <div class="auth-footer">
+            Already have an account? <a href="/login/">Log In</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Automating CSS classes for Django form fields
+    document.querySelectorAll('.input-wrapper input').forEach(input => {
+        input.placeholder = "Enter your " + input.name;
+    });
+</script>
+
+{% endblock %}

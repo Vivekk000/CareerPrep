@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PYQ Upload - Step 2</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg-light: #f8fafc;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --white: #ffffff;
+            --border: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-light);
+            margin: 0;
+            padding: 0;
+            color: var(--text-main);
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 60px auto;
+            background: var(--white);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+        }
+
+        /* ===== PROGRESS INDICATOR ===== */
+        .progress-stepper {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 35px;
+            position: relative;
+        }
+
+        .step { text-align: center; flex: 1; position: relative; }
+        .step-icon {
+            width: 35px; height: 35px; background: #d1d5db; color: white;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 8px; font-weight: bold; font-size: 14px;
+        }
+        .step.done .step-icon { background: #10b981; }
+        .step.active .step-icon { background: var(--primary); box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.2); }
+        .step-label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+        .step.active .step-label { color: var(--primary); }
+
+        /* ===== SUMMARY BOX ===== */
+        .summary-card {
+            background: #f1f5f9;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            border: 1px dashed #cbd5e1;
+        }
+        .summary-item { font-size: 13px; color: var(--text-muted); }
+        .summary-item strong { color: var(--text-main); display: block; font-size: 14px; }
+
+        /* ===== UPLOAD AREA ===== */
+        .upload-area {
+            border: 2px dashed var(--primary);
+            background: #eff6ff;
+            border-radius: 15px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+            position: relative;
+        }
+        .upload-area:hover { background: #dbeafe; }
+        .upload-area i { font-size: 40px; color: var(--primary); margin-bottom: 15px; }
+        .upload-area input[type="file"] {
+            position: absolute; width: 100%; height: 100%; top: 0; left: 0; opacity: 0; cursor: pointer;
+        }
+        #file-name { margin-top: 10px; font-weight: 600; color: #1e40af; font-size: 14px; display: none; }
+
+        /* ===== BUTTONS ===== */
+        .btn-row { display: flex; gap: 15px; margin-top: 30px; }
+        .btn {
+            flex: 1; padding: 16px; border-radius: 12px; font-weight: 700; font-size: 15px;
+            cursor: pointer; border: none; display: flex; align-items: center; justify-content: center; gap: 8px; transition: 0.3s; text-decoration: none;
+        }
+        .btn-back { background: #e2e8f0; color: var(--text-main); }
+        .btn-submit { background: var(--primary); color: white; }
+        .btn-submit:hover { background: var(--primary-hover); transform: translateY(-1px); }
+
+        /* ===== LOADING OVERLAY ===== */
+        #loading-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255,255,255,0.9); z-index: 9999;
+            display: none; flex-direction: column; align-items: center; justify-content: center;
+        }
+        .spinner {
+            width: 50px; height: 50px; border: 5px solid #f3f3f3; border-top: 5px solid var(--primary);
+            border-radius: 50%; animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        .error { background: #fee2e2; color: #991b1b; padding: 12px; border-radius: 8px; margin-bottom: 20px; font-size: 14px; border: 1px solid #fecaca; }
+    </style>
+</head>
+<body>
+
+    <div id="loading-overlay">
+        <div class="spinner"></div>
+        <h2 style="margin-top: 20px;">AI is Extracting Questions...</h2>
+        <p style="color: var(--text-muted);">Please wait, this may take a few seconds.</p>
+    </div>
+
+    <div class="container">
+        <div class="progress-stepper">
+            <div class="step done">
+                <div class="step-icon"><i class="fa-solid fa-check"></i></div>
+                <div class="step-label">Details</div>
+            </div>
+            <div class="step active">
+                <div class="step-icon">2</div>
+                <div class="step-label">Upload PDF</div>
+            </div>
+            <div class="step">
+                <div class="step-icon">3</div>
+                <div class="step-label">Processing</div>
+            </div>
+        </div>
+
+        <h1 style="text-align: center;">Upload PDF File</h1>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="error"><i class="fa-solid fa-circle-exclamation"></i> {{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <div class="summary-card">
+            <div class="summary-item"><strong>Exam</strong> {{ exam.name }}</div>
+            <div class="summary-item"><strong>Year</strong> {{ step1_data.year }}</div>
+            <div class="summary-item"><strong>Tier</strong> {{ step1_data.tier|upper }}</div>
+            <div class="summary-item"><strong>Shift</strong> {{ step1_data.shift|default:"N/A" }}</div>
+            <div class="summary-item" style="grid-column: span 2;"><strong>Title</strong> {{ step1_data.title }}</div>
+        </div>
+
+        <form method="post" enctype="multipart/form-data" id="upload-form">
+            {% csrf_token %}
+            
+            <label>Select Question Paper (PDF)</label>
+            <div class="upload-area" id="drop-zone">
+                <i class="fa-solid fa-file-pdf"></i>
+                <p style="margin: 0; font-weight: 600;">Click or Drag PDF here</p>
+                <p style="font-size: 12px; color: var(--text-muted);">Max file size: 10MB</p>
+                <input type="file" name="question_pdf" id="question_pdf" accept=".pdf" required onchange="showFileName()">
+                <div id="file-name"><i class="fa-solid fa-file-circle-check"></i> <span></span></div>
+            </div>
+
+            <div class="btn-row">
+                <a href="{% url 'pyq_upload_step1' %}" class="btn btn-back">
+                    <i class="fa-solid fa-arrow-left"></i> Back
+                </a>
+                <button type="submit" class="btn btn-submit" onclick="startLoading()">
+                    Upload & Start Processing <i class="fa-solid fa-wand-magic-sparkles"></i>
+                </button>
+            </div>
+        </form>
+
+        <div style="margin-top: 25px; font-size: 13px; color: var(--text-muted); line-height: 1.6; background: #f8fafc; padding: 15px; border-radius: 10px;">
+            <i class="fa-solid fa-robot" style="color: var(--primary);"></i> <strong>Processing Engine:</strong> System will automatically detect subjects, question numbers, and options. If solutions are present at the end, they will be linked to each question.
+        </div>
+    </div>
+
+    <script>
+        function showFileName() {
+            const input = document.getElementById('question_pdf');
+            const fileNameDiv = document.getElementById('file-name');
+            if (input.files.length > 0) {
+                fileNameDiv.style.display = 'block';
+                fileNameDiv.querySelector('span').textContent = input.files[0].name;
+                document.getElementById('drop-zone').style.borderColor = '#10b981';
+                document.getElementById('drop-zone').style.background = '#f0fdf4';
+            }
+        }
+
+        function startLoading() {
+            const fileInput = document.getElementById('question_pdf');
+            if (fileInput.files.length > 0) {
+                document.getElementById('loading-overlay').style.display = 'flex';
+            }
+        }
+    </script>
+</body>
+</html>

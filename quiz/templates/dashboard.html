@@ -1,0 +1,413 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+:root{
+    --bg:#f6f8fc;
+    --white:#ffffff;
+    --blue:#2563eb;
+    --blue-dark:#1e40af;
+    --blue-soft:#eff6ff;
+    --text:#0f172a;
+    --muted:#64748b;
+    --border:#e5e7eb;
+    --shadow:0 12px 30px rgba(15,23,42,0.08);
+    --nav-height: 68px;
+}
+
+/* page */
+body{
+    background:var(--bg);
+    color:var(--text);
+}
+
+/* sidebar */
+.sidebar{
+    position:fixed;
+    top: var(--nav-height);
+    left:0;
+    bottom:60px;
+    width:76px;
+    background:#ffffff;
+    border-right:1px solid var(--border);
+    box-shadow:6px 0 25px rgba(15,23,42,0.05);
+    z-index:999;
+    overflow:hidden;
+    transition:.3s ease;
+    padding:14px 10px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    height: calc(100vh - var(--nav-height));
+
+}
+.slim-footer {
+    margin-top: auto;
+}
+.sidebar:hover{
+    width:250px;
+}
+
+.sidebar-logo{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    margin-bottom:22px;
+}
+
+.logo-icon-box{
+    min-width:46px;
+    height:46px;
+    border-radius:14px;
+    background:linear-gradient(135deg,var(--blue),var(--blue-dark));
+    color:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:1.25rem;
+}
+
+.logo-text{
+    font-size:1.25rem;
+    font-weight:800;
+    color:var(--blue-dark);
+    opacity:0;
+    white-space:nowrap;
+    transition:.3s;
+}
+
+.sidebar:hover .logo-text{
+    opacity:1;
+}
+
+.nav-item{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    padding:13px 15px;
+    border-radius:14px;
+    color:var(--muted);
+    text-decoration:none;
+    margin-bottom:8px;
+    transition:.25s ease;
+    white-space:nowrap;
+    font-weight:500;
+}
+
+.nav-icon{
+    min-width:24px;
+    text-align:center;
+    font-size:1.1rem;
+}
+
+.sidebar-text{
+    opacity:0;
+    transition:.25s;
+}
+
+.sidebar:hover .sidebar-text{
+    opacity:1;
+}
+
+.nav-item:hover,
+.nav-item.active{
+    background:var(--blue-soft);
+    color:var(--blue);
+}
+
+/* content */
+.main-wrapper{
+    margin-left:76px;
+    padding:32px;
+    transition:.3s ease;
+}
+
+.sidebar:hover ~ .main-wrapper{
+    margin-left:250px;
+}
+
+/* hero */
+.dashboard-hero{
+    background:linear-gradient(135deg,#ffffff,#eef5ff);
+    border:1px solid var(--border);
+    border-radius:24px;
+    padding:32px;
+    box-shadow:var(--shadow);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:20px;
+}
+
+.dashboard-hero h1{
+    margin:0;
+    font-size:2.1rem;
+    color:var(--text);
+    font-weight:800;
+}
+
+.dashboard-hero p{
+    margin:8px 0 0;
+    color:var(--muted);
+}
+
+.hero-icon{
+    width:86px;
+    height:86px;
+    border-radius:24px;
+    background:var(--blue);
+    color:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:2.3rem;
+    box-shadow:0 16px 35px rgba(37,99,235,.25);
+}
+
+/* stats */
+.stats-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:18px;
+    margin-top:24px;
+}
+
+.stat-card{
+    background:#fff;
+    border:1px solid var(--border);
+    border-radius:20px;
+    padding:20px;
+    box-shadow:0 8px 22px rgba(15,23,42,.04);
+    display:flex;
+    gap:15px;
+    align-items:center;
+}
+
+.stat-card i{
+    width:48px;
+    height:48px;
+    border-radius:14px;
+    background:var(--blue-soft);
+    color:var(--blue);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+.stat-card h3{
+    margin:0;
+    font-size:1.4rem;
+}
+
+.stat-card p{
+    margin:2px 0 0;
+    color:var(--muted);
+    font-size:.85rem;
+}
+
+/* modules */
+.section-title{
+    margin:30px 0 16px;
+}
+
+.section-title h2{
+    margin:0;
+    font-size:1.35rem;
+}
+
+.section-title p{
+    margin:5px 0 0;
+    color:var(--muted);
+}
+
+.card-container{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+    gap:20px;
+}
+
+.dashboard-card{
+    background:#fff;
+    border:1px solid var(--border);
+    border-radius:22px;
+    padding:24px;
+    text-decoration:none;
+    color:var(--text);
+    box-shadow:0 8px 22px rgba(15,23,42,.04);
+    transition:.25s ease;
+    position:relative;
+}
+
+.dashboard-card:hover{
+    transform:translateY(-5px);
+    box-shadow:var(--shadow);
+    border-color:#bfdbfe;
+}
+
+.icon-box{
+    width:56px;
+    height:56px;
+    border-radius:16px;
+    background:var(--blue-soft);
+    color:var(--blue);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:1.35rem;
+    margin-bottom:18px;
+}
+
+.card-content h3{
+    margin:0 0 8px;
+    font-size:1.18rem;
+    font-weight:700;
+}
+
+.card-content p{
+    margin:0;
+    color:var(--muted);
+    font-size:.9rem;
+    line-height:1.6;
+}
+
+.card-footer{
+    margin-top:20px;
+    color:var(--blue);
+    font-weight:700;
+    font-size:.88rem;
+}
+
+@media(max-width:900px){
+    .stats-grid{grid-template-columns:1fr;}
+    .dashboard-hero{flex-direction:column;align-items:flex-start;}
+}
+
+@media(max-width:768px){
+    .sidebar{display:none;}
+    .main-wrapper{margin-left:0;padding:20px;}
+}
+</style>
+
+<nav class="sidebar">
+    <div>
+        <div class="sidebar-logo">
+            <div class="logo-icon-box">
+                <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+            <span class="logo-text">CareerPrep</span>
+        </div>
+
+        <a href="/dashboard/" class="nav-item active">
+            <span class="nav-icon"><i class="fa-solid fa-table-columns"></i></span>
+            <span class="sidebar-text">Dashboard</span>
+        </a>
+
+        <a href="/subjects/" class="nav-item">
+            <span class="nav-icon"><i class="fa-solid fa-book-open"></i></span>
+            <span class="sidebar-text">Subjects</span>
+        </a>
+
+        <a href="/leaderboard/" class="nav-item">
+            <span class="nav-icon"><i class="fa-solid fa-chart-simple"></i></span>
+            <span class="sidebar-text">Rankings</span>
+        </a>
+    </div>
+
+    <div>
+        <a href="/logout/" class="nav-item" style="color:#dc2626;">
+            <span class="nav-icon"><i class="fa-solid fa-right-from-bracket"></i></span>
+            <span class="sidebar-text">Logout</span>
+        </a>
+    </div>
+</nav>
+
+<div class="main-wrapper">
+
+    <section class="dashboard-hero">
+        <div>
+            <h1>CareerPrep Dashboard</h1>
+            <p>Prepare smarter with quizzes, previous year papers, current affairs and job updates.</p>
+            <p>For SSC , UPSC and RAILWAY examinations </p>
+        </div>
+        <div class="hero-icon">
+            <i class="fa-solid fa-layer-group"></i>
+        </div>
+    </section>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <i class="fa-solid fa-list-check"></i>
+            <div>
+                <h3>120+</h3>
+                <p>Practice Questions</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <i class="fa-solid fa-file-lines"></i>
+            <div>
+                <h3>35+</h3>
+                <p>Previous Papers</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <i class="fa-solid fa-chart-line"></i>
+            <div>
+                <h3>Daily</h3>
+                <p>Current Affairs</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-title">
+        <h2>Preparation Modules</h2>
+        <p>Select a module and continue your learning.</p>
+    </div>
+
+    <div class="card-container">
+
+        <a href="/subjects/" class="dashboard-card">
+            <div class="icon-box"><i class="fa-solid fa-list-check"></i></div>
+            <div class="card-content">
+                <h3>Quiz Practice</h3>
+                <p>Practice subject-wise MCQs and improve your accuracy.</p>
+                <div class="card-footer">Start Practice <i class="fa-solid fa-arrow-right"></i></div>
+            </div>
+        </a>
+
+        <a href="/pyq/" class="dashboard-card">
+            <div class="icon-box"><i class="fa-solid fa-folder-open"></i></div>
+            <div class="card-content">
+                <h3>PYQ Bank</h3>
+                <p>Access previous year papers and understand exam patterns.</p>
+                <div class="card-footer">Browse Papers <i class="fa-solid fa-arrow-right"></i></div>
+            </div>
+        </a>
+
+        <a href="/current-affairs/" class="dashboard-card">
+            <div class="icon-box"><i class="fa-solid fa-newspaper"></i></div>
+            <div class="card-content">
+                <h3>Current Affairs</h3>
+                <p>Read daily national and international exam updates.</p>
+                <div class="card-footer">Read Updates <i class="fa-solid fa-arrow-right"></i></div>
+            </div>
+        </a>
+
+        <a href="/current-affairs/govt-updates/" class="dashboard-card">
+            <div class="icon-box"><i class="fa-solid fa-briefcase"></i></div>
+            <div class="card-content">
+                <h3>Job Vacancies</h3>
+                <p>Track latest government and private job openings.</p>
+                <div class="card-footer">Check Jobs <i class="fa-solid fa-arrow-right"></i></div>
+            </div>
+        </a>
+
+    </div>
+</div>
+
+{% endblock %}

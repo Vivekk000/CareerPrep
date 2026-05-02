@@ -1,0 +1,249 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+:root {
+    --bg: #f5f7fb;
+    --card: #ffffff;
+    --primary: #2563eb;
+    --primary-light: #eff6ff;
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+    --border: #e5e7eb;
+    --shadow: 0 10px 30px rgba(37,99,235,0.08);
+}
+
+/* PAGE */
+.page-wrapper {
+    max-width: 950px;
+    margin: auto;
+    padding: 30px;
+    background: var(--bg);
+}
+
+/* NAV */
+.nav-bar {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.btn-nav {
+    padding: 10px 18px;
+    border-radius: 10px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    text-decoration: none;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.btn-nav:hover {
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+/* HEADER CARD */
+.heading-card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 30px;
+    text-align: center;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    margin-bottom: 25px;
+    border-top: 4px solid var(--primary);
+}
+
+.heading-card h1 {
+    font-size: 24px;
+    margin-bottom: 12px;
+}
+
+/* META */
+.meta-row {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.meta-item {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+/* START BUTTON */
+.start-btn {
+    margin-top: 20px;
+    padding: 12px 28px;
+    background: linear-gradient(135deg, #2563eb, #1e40af);
+    color: white;
+    border-radius: 10px;
+    font-weight: 700;
+    text-decoration: none;
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.start-btn:hover {
+    transform: translateY(-2px);
+}
+
+/* QUESTIONS */
+.questions-sheet {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 30px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+}
+
+.question-block {
+    margin-bottom: 30px;
+    padding-bottom: 25px;
+    border-bottom: 1px solid var(--border);
+}
+
+.q-text {
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 15px;
+}
+
+/* OPTIONS */
+.options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.opt-box {
+    padding: 10px;
+    border-radius: 8px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+}
+
+/* ANSWER */
+.ans-area {
+    background: var(--primary-light);
+    border-left: 4px solid var(--primary);
+    padding: 14px;
+    border-radius: 8px;
+    margin-top: 12px;
+    font-size: 14px;
+}
+
+/* SCROLL BTN */
+#scrollTopBtn {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    display: none;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+}
+
+#scrollTopBtn:hover {
+    transform: translateY(-3px);
+}
+
+@media (max-width: 600px) {
+    .options-grid { grid-template-columns: 1fr; }
+}
+</style>
+
+<div class="page-wrapper">
+
+    <div class="nav-bar">
+        <a href="{% url 'pyq_list' %}" class="btn-nav">
+            <i class="fa-solid fa-arrow-left"></i> Back
+        </a>
+        <a href="/dashboard/" class="btn-nav">
+            <i class="fa-solid fa-house"></i> Home
+        </a>
+    </div>
+
+    <div class="heading-card">
+        <h1>{{ paper.title }}</h1>
+
+        <div class="meta-row">
+            <span class="meta-item"><i class="fa-solid fa-book"></i> {{ paper.exam.name }}</span>
+            <span class="meta-item"><i class="fa-solid fa-calendar"></i> {{ paper.year }}</span>
+            <span class="meta-item"><i class="fa-solid fa-layer-group"></i> {{ paper.get_tier_display }}</span>
+            <span class="meta-item"><i class="fa-solid fa-list"></i> {{ questions.count }}</span>
+        </div>
+
+        <a href="{% url 'start_pyq_quiz' paper.id %}" class="start-btn">
+            <i class="fa-solid fa-play"></i> Start Practice Quiz
+        </a>
+    </div>
+
+    <div class="questions-sheet">
+
+        {% for q in questions %}
+        <div class="question-block">
+
+            <div class="q-text">
+                <span style="color: var(--primary); font-weight:700;">Q{{ forloop.counter }}.</span>
+                {{ q.question_text }}
+            </div>
+
+            <div class="options-grid">
+                <div class="opt-box">(A) {{ q.option1 }}</div>
+                <div class="opt-box">(B) {{ q.option2 }}</div>
+                <div class="opt-box">(C) {{ q.option3 }}</div>
+                <div class="opt-box">(D) {{ q.option4 }}</div>
+            </div>
+
+            {% if q.correct_answer %}
+            <div class="ans-area">
+                <strong>Correct Answer:</strong> {{ q.correct_answer }}
+                {% if q.explanation %}
+                <div style="margin-top:5px;">
+                    <strong>Explanation:</strong> {{ q.explanation }}
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+        </div>
+        {% empty %}
+        <div style="text-align:center; padding:40px; color:var(--text-muted);">
+            No questions found
+        </div>
+        {% endfor %}
+
+    </div>
+
+    <button id="scrollTopBtn">
+        <i class="fa-solid fa-arrow-up"></i>
+    </button>
+
+</div>
+
+<script>
+const btn = document.getElementById("scrollTopBtn");
+
+window.onscroll = () => {
+    btn.style.display = (window.scrollY > 300) ? "flex" : "none";
+};
+
+btn.onclick = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+};
+</script>
+
+{% endblock %}

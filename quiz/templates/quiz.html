@@ -1,0 +1,251 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    :root {
+        --primary: #2563eb;
+        --success: #059669;
+        --danger: #dc2626;
+        --bg-body: #f8fafc;
+        --text-main: #1e293b;
+        --gray-light: #e2e8f0;
+    }
+
+    body {
+        background-color: var(--bg-body);
+        color: var(--text-main);
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    .exam-container {
+        display: grid;
+        grid-template-columns: 1fr 320px;
+        gap: 2rem;
+        max-width: 1200px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+    }
+
+    /* Left Side: Questions */
+    .question-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .q-card {
+        background: #ffffff;
+        border-radius: 12px;
+        padding: 2rem;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        border: 1px solid #e5e7eb;
+    }
+
+    .q-header {
+        font-size: 1.15rem;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        color: #0f172a;
+    }
+
+    .options-container {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .option-row {
+        display: flex;
+        align-items: center;
+        padding: 12px 16px;
+        border: 2px solid #f1f5f9;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .option-row:has(input:checked) {
+        border-color: var(--primary);
+        background-color: #eff6ff;
+    }
+
+    .option-row input[type="radio"] {
+        width: 18px;
+        height: 18px;
+        margin-right: 12px;
+        cursor: pointer;
+    }
+
+    /* Right Side: Sidebar */
+    .sidebar {
+        position: sticky;
+        top: 2rem;
+        height: fit-content;
+    }
+
+    .timer-card {
+        background: #ffffff;
+        border-radius: 12px;
+        padding: 1.5rem;
+        text-align: center;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        margin-bottom: 1rem;
+        border-top: 4px solid var(--danger);
+    }
+
+    #timerDisplay {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: var(--text-main);
+        display: block;
+    }
+
+    .status-card {
+        background: #ffffff;
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    .status-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 10px;
+        margin: 1.5rem 0;
+    }
+
+    .dot {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--gray-light); /* Default: No color */
+        color: #64748b;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+
+    /* Colors for states */
+    .dot.attempted {
+        background-color: var(--primary) !important;
+        color: white !important;
+    }
+
+    .submit-btn {
+        width: 100%;
+        background: var(--success);
+        color: white;
+        border: none;
+        padding: 1rem;
+        border-radius: 8px;
+        font-weight: 700;
+        cursor: pointer;
+        font-size: 1rem;
+        margin-top: 10px;
+    }
+
+    @media (max-width: 992px) {
+        .exam-container { grid-template-columns: 1fr; }
+        .sidebar { position: static; }
+    }
+</style>
+<div class="exam-container">
+    <form id="quizForm" method="POST" class="question-list">
+        {% csrf_token %}
+        {% for q in questions %}
+        <div class="q-card" id="q-block-{{ q.id }}">
+            <div class="q-header">
+                {{ forloop.counter }}. {{ q.question }}
+            </div>
+            <div class="options-container">
+                <label class="option-row">
+                    <input type="radio" name="{{ q.id }}" value="A" data-index="{{ forloop.counter }}">
+                    <span>{{ q.option1 }}</span>
+                </label>
+                <label class="option-row">
+                    <input type="radio" name="{{ q.id }}" value="B" data-index="{{ forloop.counter }}">
+                    <span>{{ q.option2 }}</span>
+                </label>
+                <label class="option-row">
+                    <input type="radio" name="{{ q.id }}" value="C" data-index="{{ forloop.counter }}">
+                    <span>{{ q.option3 }}</span>
+                </label>
+                <label class="option-row">
+                    <input type="radio" name="{{ q.id }}" value="D" data-index="{{ forloop.counter }}">
+                    <span>{{ q.option4 }}</span>
+                </label>
+            </div>
+        </div>
+        {% endfor %}
+    </form>
+
+    <aside class="sidebar">
+        <div class="timer-card">
+            <small style="font-weight: bold; color: #64748b;">REMAINING TIME</small>
+            <span id="timerDisplay">00:00</span>
+        </div>
+
+        <div class="status-card">
+            <h4 style="margin: 0;">Exam Progress</h4>
+            <div class="status-grid">
+                {% for q in questions %}
+                <div class="dot" id="nav-dot-{{ forloop.counter }}">
+                    {{ forloop.counter }}
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div style="font-size: 0.8rem; margin-bottom: 20px;">
+                <span style="display:inline-block; width:10px; height:10px; background:var(--primary); margin-right:5px;"></span> Attempted
+                <span style="display:inline-block; width:10px; height:10px; background:var(--gray-light); margin-left:15px; margin-right:5px;"></span> Unanswered
+            </div>
+
+            <button type="button" onclick="handleManualSubmit()" class="submit-btn">FINISH EXAM</button>
+        </div>
+    </aside>
+</div>
+<script>
+    const timerDisplay = document.getElementById('timerDisplay');
+    const form = document.getElementById('quizForm');
+
+    let timeLeft = {{ remaining_time|default:60 }};
+
+    const countdown = setInterval(() => {
+        let mins = Math.floor(timeLeft / 60);
+        let secs = timeLeft % 60;
+        timerDisplay.innerText = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+
+        if (timeLeft <= 0) {
+            clearInterval(countdown);
+            form.submit();
+        } else {
+            timeLeft--;
+        }
+    }, 1000);
+
+    const radioButtons = document.querySelectorAll('input[type="radio"]');
+
+    radioButtons.forEach(radio => {
+        radio.addEventListener('change', function() {
+            const qIndex = this.getAttribute('data-index');
+            const dot = document.getElementById(`nav-dot-${qIndex}`);
+            if (this.checked && dot) {
+                dot.classList.add('attempted');
+            }
+        });
+    });
+
+    function handleManualSubmit() {
+        if (confirm("Do you want to submit your answers now?")) {
+            form.submit();
+        }
+    }
+
+    history.pushState(null, null, location.href);
+    window.onpopstate = function () {
+        history.go(1);
+    };
+</script>
+{% endblock %}

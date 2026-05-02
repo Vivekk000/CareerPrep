@@ -1,0 +1,231 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+:root {
+    --bg: #f5f7fb;
+    --card-bg: #ffffff;
+    --primary: #2563eb;
+    --primary-light: #eff6ff;
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+    --border: #e5e7eb;
+    --shadow: 0 15px 35px rgba(37, 99, 235, 0.1);
+    --top-margin: 80px;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text-main);
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+}
+
+/* MAIN */
+.main-wrapper {
+    margin-left: 70px;
+    padding: var(--top-margin) 2rem;
+    min-height: 100vh;
+}
+
+/* HEADER */
+.leaderboard-header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.leaderboard-header h1 {
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: var(--primary);
+}
+
+.leaderboard-header p {
+    color: var(--text-muted);
+}
+
+/* CONTAINER */
+.leaderboard-container {
+    max-width: 700px;
+    margin: auto;
+    background: var(--card-bg);
+    border-radius: 18px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    animation: fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ROW */
+.row {
+    display: grid;
+    grid-template-columns: 80px 1fr 100px;
+    align-items: center;
+    padding: 15px 25px;
+    border-bottom: 1px solid var(--border);
+    transition: 0.3s;
+}
+
+.row:last-child {
+    border-bottom: none;
+}
+
+.row:hover {
+    background: var(--primary-light);
+    transform: translateX(3px);
+}
+
+/* COLUMNS */
+.rank-col {
+    font-weight: 800;
+    font-size: 1.1rem;
+    color: var(--text-muted);
+}
+
+.name-col {
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+.score-col {
+    font-weight: 800;
+    color: var(--primary);
+    text-align: right;
+}
+
+/* TOP 3 */
+.top1 {
+    border-left: 5px solid #facc15;
+    background: #fff9db;
+}
+.top1 .rank-col {
+    color: #facc15;
+    font-size: 1.4rem;
+}
+
+.top2 {
+    border-left: 5px solid #9ca3af;
+    background: #f3f4f6;
+}
+.top2 .rank-col {
+    color: #6b7280;
+    font-size: 1.3rem;
+}
+
+.top3 {
+    border-left: 5px solid #d97706;
+    background: #fff7ed;
+}
+.top3 .rank-col {
+    color: #d97706;
+    font-size: 1.2rem;
+}
+
+/* BUTTON */
+.footer-actions {
+    text-align: center;
+    margin-top: 30px;
+}
+
+.home-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 26px;
+    background: linear-gradient(135deg, var(--primary), #1e40af);
+    color: white;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 700;
+    transition: 0.3s;
+}
+
+.home-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 25px rgba(37,99,235,0.3);
+}
+
+/* EMPTY */
+.empty-box {
+    padding: 40px;
+    text-align: center;
+    color: var(--text-muted);
+}
+
+/* MOBILE */
+@media (max-width: 768px) {
+    .main-wrapper {
+        margin-left: 0;
+        padding: calc(var(--top-margin) + 20px) 1rem;
+    }
+
+    .row {
+        grid-template-columns: 50px 1fr 80px;
+        padding: 12px 15px;
+    }
+}
+</style>
+
+<div class="main-wrapper">
+
+    <div class="leaderboard-header">
+        <h1>
+            <i class="fa-solid fa-ranking-star"></i> Global Leaderboard
+        </h1>
+        <p>The top performers across all subjects</p>
+    </div>
+
+    <div class="leaderboard-container">
+
+        {% for user in data %}
+        <div class="row 
+            {% if forloop.counter == 1 %}top1
+            {% elif forloop.counter == 2 %}top2
+            {% elif forloop.counter == 3 %}top3
+            {% endif %}">
+
+            <div class="rank-col">
+                {% if forloop.counter == 1 %}
+                    <i class="fa-solid fa-trophy"></i>
+                {% elif forloop.counter == 2 %}
+                    <i class="fa-solid fa-medal"></i>
+                {% elif forloop.counter == 3 %}
+                    <i class="fa-solid fa-award"></i>
+                {% else %}
+                    #{{ forloop.counter }}
+                {% endif %}
+            </div>
+
+            <div class="name-col">
+                <i class="fa-solid fa-user"></i>
+                {{ user.user__username|default:"Anonymous User" }}
+            </div>
+
+            <div class="score-col">
+                {{ user.total_score }}
+            </div>
+
+        </div>
+        {% empty %}
+        <div class="empty-box">
+            <i class="fa-solid fa-chart-bar"></i><br><br>
+            No rankings available yet. Be the first!
+        </div>
+        {% endfor %}
+
+    </div>
+
+    <div class="footer-actions">
+        <a href="/dashboard/" class="home-btn">
+            <i class="fa-solid fa-house"></i> Return to Dashboard
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}
