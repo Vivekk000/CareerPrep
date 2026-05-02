@@ -6,7 +6,10 @@ from django.utils.dateparse import parse_datetime
 
 from current_affairs.models import NewsCategory, CurrentAffair, CurrentAffairMCQ
 from current_affairs.ai_mcq import generate_mcq_from_news
-API_KEY = "907f9abab09f1789b613d8748ca92f3a"# API key for gnews.io, used in fetch_news command to fetch current affairs news and create MCQs.
+from quiz_project.quiz_project import settings
+
+
+settings.API_KEY    # API key for gnews.io, used in fetch_news command to fetch current affairs news and create MCQs.
 
 
 from datetime import date, timedelta
@@ -39,7 +42,7 @@ class Command(BaseCommand):
                     "lang": lang,
                     "country": "in",
                     "max": 5,
-                    "apikey": API_KEY,
+                    "apikey": settings.API_KEY,
                 }
 
                 response = requests.get(url, params=params)

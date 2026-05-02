@@ -1,14 +1,18 @@
 import requests
+
+import requests
+from django.conf import settings
+from .models import GovtUpdate
 from .models import GovtUpdate
 from django.utils import timezone
 from datetime import timedelta
 
-API_KEY = "74d3228c88msh9e7c19339b39fffp1ab1b7jsne0ec02668d1e"
+settings.RAPID_API_KEY1
 
 HEADERS = {
     "Content-Type": "application/json",
     "x-rapidapi-host": "sarkari-result.p.rapidapi.com",
-    "x-rapidapi-key": API_KEY,
+    "x-rapidapi-key": settings.RAPID_API_KEY1,
 }
 
 def delete_old_govt_updates(days=7):
